@@ -20,7 +20,7 @@ func TestIndexMatchesBruteForce(t *testing.T) {
 	docs = append(docs, benchDoc())
 
 	for i, doc := range docs {
-		root := htmlparser2.Parse([]byte(doc), false)
+		root := htmlparser2.Parse([]byte(doc), false, false)
 		o := defaults()
 
 		var rules []rule
