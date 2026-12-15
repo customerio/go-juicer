@@ -82,19 +82,20 @@ func init() {
 	}
 }
 
-// reparseRaw are tags x/net/html's tokenizer reports as raw text but
-// htmlparser2 parses as markup, so their contents get a second pass.
-var reparseRaw = map[string]bool{
-	"noscript": true, "iframe": true, "noembed": true, "noframes": true,
+// markupNotRaw are tags x/net/html's tokenizer reads as raw text but
+// htmlparser2 parses as markup.
+var markupNotRaw = map[string]bool{
+	"noscript": true, "iframe": true, "noembed": true, "noframes": true, "plaintext": true,
 }
 
 func isForeign(tag string) bool { return tag == "svg" || tag == "math" }
 
 // Parse builds an htmlparser2-shaped tree, in its XML mode when xml is set:
 // names keep their case, any tag can close itself with "/>", and no element
-// is void, raw text, or closed by another's opening. The returned root is a
-// synthetic container whose children are the document's top-level nodes.
-func Parse(src []byte, xml bool) *html.Node {
+// is void, raw text, or closed by another's opening. xmp parses <xmp> as
+// markup, as juice 9's htmlparser2 does. The returned root is a synthetic
+// container whose children are the document's top-level nodes.
+func Parse(src []byte, xml, xmp bool) *html.Node {
 	root := &html.Node{Type: html.DocumentNode}
 	cur := root
 	// Nodes come from slabs that double up to 256, so a small document pays
@@ -147,9 +148,6 @@ func Parse(src []byte, xml bool) *html.Node {
 			}
 			if isForeign(cur.Data) {
 				foreign--
-			}
-			if reparseRaw[cur.Data] && !xml {
-				reparseChildren(cur)
 			}
 			cur = cur.Parent
 		} else if !xml && (name == "br" || name == "p") {
@@ -261,6 +259,9 @@ func Parse(src []byte, xml bool) *html.Node {
 			cur = n
 			if isForeign(name) {
 				foreign++
+			}
+			if markupNotRaw[name] || xmp && name == "xmp" {
+				z.NextIsNotRawText()
 			}
 
 		case html.EndTagToken:
@@ -417,23 +418,6 @@ func commentLike(src []byte, from int, seq string, idx int, open, close string) 
 		return nil, len(src)
 	}
 	return node(src[from:]), len(src)
-}
-
-// reparseChildren re-parses an element the tokenizer treated as raw text but
-// htmlparser2 would have parsed as markup.
-func reparseChildren(n *html.Node) {
-	if n.FirstChild == nil || n.FirstChild != n.LastChild || n.FirstChild.Type != html.TextNode {
-		return
-	}
-	text := n.FirstChild.Data
-	n.RemoveChild(n.FirstChild)
-	inner := Parse([]byte(text), false)
-	for c := inner.FirstChild; c != nil; {
-		next := c.NextSibling
-		inner.RemoveChild(c)
-		n.AppendChild(c)
-		c = next
-	}
 }
 
 func isSpace(c byte) bool {

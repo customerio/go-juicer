@@ -33,13 +33,13 @@ func BenchmarkParse(b *testing.B) {
 	b.SetBytes(int64(len(doc)))
 	b.ReportAllocs()
 	for b.Loop() {
-		htmlparser2.Parse(doc, false)
+		htmlparser2.Parse(doc, false, false)
 	}
 }
 
 func BenchmarkRender(b *testing.B) {
 	doc := []byte(benchDoc())
-	root := htmlparser2.Parse(doc, false)
+	root := htmlparser2.Parse(doc, false, false)
 	b.SetBytes(int64(len(doc)))
 	b.ReportAllocs()
 	for b.Loop() {

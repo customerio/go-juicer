@@ -320,6 +320,7 @@ type quirks struct {
 	mensch          bool // mensch reads stylesheets and style attributes
 	juice9Selectors bool // selectors are matched and scored as juice 9 does
 	noControlAttrs  bool // data-juice-* attributes are not read
+	xmpMarkup       bool // <xmp> content is parsed as markup
 }
 
 func (c Compatibility) quirks() quirks {
@@ -346,7 +347,7 @@ func (c Compatibility) quirks() quirks {
 		return juice12
 	case Juice9:
 		q := juice12
-		q.mensch, q.juice9Selectors, q.noControlAttrs = true, true, true
+		q.mensch, q.juice9Selectors, q.noControlAttrs, q.xmpMarkup = true, true, true, true
 		return q
 	}
 	return quirks{}
@@ -375,7 +376,7 @@ func (in *Inliner) inline(doc []byte, css *string) ([]byte, error) {
 		return nil, err
 	}
 	src, blocks := encodeCodeBlocks(doc, in.opts.codeBlocks)
-	root := htmlparser2.Parse(src, in.opts.xmlMode)
+	root := htmlparser2.Parse(src, in.opts.xmlMode, in.opts.xmpMarkup)
 	if err := in.process(root, src, css); err != nil {
 		return nil, err
 	}
@@ -878,7 +879,7 @@ var listSeparator = regexp.MustCompile(`,\s*`)
 // mode a "<" in the rules is parsed as a tag.
 func (in *pass) appendPreserved(host *html.Node, keep []preserved) {
 	if in.o.xmlMode {
-		frag := htmlparser2.Parse(slices.Concat([]byte("<style>"), preservedText(keep), []byte("</style>")), true)
+		frag := htmlparser2.Parse(slices.Concat([]byte("<style>"), preservedText(keep), []byte("</style>")), true, false)
 		for c := frag.FirstChild; c != nil; c = frag.FirstChild {
 			frag.RemoveChild(c)
 			host.AppendChild(c)
