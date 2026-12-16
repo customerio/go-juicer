@@ -12,6 +12,7 @@ cascade/escaped-selectors  premailer splits a selector list at an escaped comma,
 cascade/pseudo-class-specificity  premailer's selector engine (Nokogiri) does not support :is() or :where()
 cascade/pseudo-first-selector  premailer inlines rules juice keeps in <style>: @media print, :link/:visited, and juice's data-embed blocks
 cascade/selector-list-ties  premailer's css_parser merges and splits shorthands lossily (border: none becomes border-style: none; margin: 0 auto loses longhands)
+cascade/star-hack-empty-name  premailer keeps "*" and "* color" as property names, where browsers drop the declaration
 comments/in-values  premailer's css_parser merges and splits shorthands lossily (border: none becomes border-style: none; margin: 0 auto loses longhands)
 css-inline-suite/benchmarks/big_email_1  premailer inlines rules juice keeps in <style>: @media print, :link/:visited, and juice's data-embed blocks
 css-inline-suite/benchmarks/big_email_2  premailer's css_parser merges and splits shorthands lossily (border: none becomes border-style: none; margin: 0 auto loses longhands)

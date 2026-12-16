@@ -83,14 +83,14 @@ Ruby gem's output for every fixture (pinned in
 `TestPremailerSemantics` parses it and this package's output with the same
 HTML5 parser, then compares every element's declarations after folding
 together what does not change rendering: presentational attributes, shorthand
-splits, quotes and color spellings. 471 of 594 documents agree; the rest are
+splits, quotes and color spellings. 472 of 596 documents agree; the rest are
 listed with their reason in `testdata/skip/premailer.txt`, mostly premailer's
 own behaviour (its libxml2 tree, no `:is()`, lossy shorthand handling).
 
 Finally, a browser judges whether inlining preserved the cascade at all.
 `make cascade` (`TestCascade`, `testdata/oracle/cascade.mjs`) renders every
 fixture in headless Chrome twice, as written and as inlined, and compares
-every element's computed style. 578 of 596 render identically. The rest are
+every element's computed style. 580 of 598 render identically. The rest are
 listed with their reason in `testdata/skip/cascade.txt`. They are limits of
 inlining itself: a rule matching the `<html>` element a browser wraps around
 a fragment, an inlined declaration outranking a rule kept in `<style>`, the
