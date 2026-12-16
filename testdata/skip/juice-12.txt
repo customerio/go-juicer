@@ -8,17 +8,6 @@
 # An ALLOW entry is a divergence we have decided to keep. Those are described
 # in the README and should stay rare.
 */inline-seed/quotes  ALLOW: juice throws a CssSyntaxError on style="font-family:&quot;A B&quot;" because it feeds the undecoded attribute to postcss. Crashing on ordinary email is not worth matching.
-default/serialization/style-escape-comment-open  postcss writes <!-- in a kept stylesheet as \3c !--, so it cannot open an HTML comment
-inline-pseudo-elements/serialization/style-escape-comment-open  postcss writes <!-- in a kept stylesheet as \3c !--, so it cannot open an HTML comment
-no-attributes/serialization/style-escape-comment-open  postcss writes <!-- in a kept stylesheet as \3c !--, so it cannot open an HTML comment
-no-css-variables/serialization/style-escape-comment-open  postcss writes <!-- in a kept stylesheet as \3c !--, so it cannot open an HTML comment
-preserve-important/serialization/style-escape-comment-open  postcss writes <!-- in a kept stylesheet as \3c !--, so it cannot open an HTML comment
-default/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
-inline-pseudo-elements/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
-keep-style-tags/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
-no-attributes/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
-no-css-variables/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
-preserve-important/serialization/style-escape-extra-css  postcss writes <style in a kept stylesheet as \3c style, so it cannot open or close a <style> element
 # juice's own test suite (testdata/in/juice-suite)
 # premailer's test suite (testdata/in/premailer-suite)
 # css-inline's test suite (testdata/in/css-inline-suite)

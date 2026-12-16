@@ -66,8 +66,8 @@ normalization**, prints a parity percentage per target on every run, and
 
 | target | cases | match | skipped |
 |---|---|---|---|
-| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4186 | 4126 | 60: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
-| juice 12.1.3, default mode | 4186 | 3865 | 321: those above, plus those where the default follows the browser (`testdata/skip/default.txt`) |
+| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4186 | 4137 | 49: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
+| juice 12.1.3, default mode | 4186 | 3871 | 315: those above, plus those where the default follows the browser (`testdata/skip/default.txt`) |
 | juice 9.1.0, with `CompatibilityMode(Juice9)` | 4186 | 4186 | none |
 
 `testdata/in/juice-suite`, `testdata/in/premailer-suite` and

@@ -5,6 +5,7 @@ package postcss
 
 import (
 	"bytes"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -785,7 +786,20 @@ func commaList(s []byte) [][]byte {
 func Stringify(n *Node) string {
 	var b strings.Builder
 	writeNode(&b, n, 0, true, true)
-	return b.String()
+	return escapeHTML(b.String())
+}
+
+// styleTag is postcss's /(<)(\/?style\b)/gi, spelled out so that Go's case
+// folding doesn't also match U+017F and U+212A as JavaScript's doesn't.
+var styleTag = regexp.MustCompile(`<(/?[sS][tT][yY][lL][eE]\b)`)
+
+// escapeHTML is postcss's escapeHTMLInCSS, which keeps a stylesheet from
+// opening a comment or closing its <style> element.
+func escapeHTML(s string) string {
+	if !strings.Contains(s, "<") {
+		return s
+	}
+	return strings.ReplaceAll(styleTag.ReplaceAllString(s, `\3c $1`), "<!--", `\3c !--`)
 }
 
 func rawValue(n *Node, prop, value string) string {
