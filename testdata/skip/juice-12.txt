@@ -8,6 +8,7 @@
 # An ALLOW entry is a divergence we have decided to keep. Those are described
 # in the README and should stay rare.
 */inline-seed/quotes  ALLOW: juice throws a CssSyntaxError on style="font-family:&quot;A B&quot;" because it feeds the undecoded attribute to postcss. Crashing on ordinary email is not worth matching.
+*/inline-seed/comments  juice reads a style attribute through postcss, which drops its comments; we keep them as written
 # juice's own test suite (testdata/in/juice-suite)
 # premailer's test suite (testdata/in/premailer-suite)
 # css-inline's test suite (testdata/in/css-inline-suite)

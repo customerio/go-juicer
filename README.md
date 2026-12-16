@@ -66,9 +66,9 @@ normalization**, prints a parity percentage per target on every run, and
 
 | target | cases | match | skipped |
 |---|---|---|---|
-| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4193 | 4144 | 49: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
-| juice 12.1.3, default mode | 4193 | 3871 | 322: those above, plus those where the default follows the browser (`testdata/skip/default.txt`) |
-| juice 9.1.0, with `CompatibilityMode(Juice9)` | 4193 | 4193 | none |
+| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4200 | 4144 | 56: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
+| juice 12.1.3, default mode | 4200 | 3871 | 329: those above, plus those where the default follows the browser (`testdata/skip/default.txt`) |
+| juice 9.1.0, with `CompatibilityMode(Juice9)` | 4200 | 4200 | none |
 
 `testdata/in/juice-suite`, `testdata/in/premailer-suite` and
 `testdata/in/css-inline-suite` hold the inputs from the test suites of juice,
@@ -90,7 +90,7 @@ own behaviour (its libxml2 tree, no `:is()`, lossy shorthand handling).
 Finally, a browser judges whether inlining preserved the cascade at all.
 `make cascade` (`TestCascade`, `testdata/oracle/cascade.mjs`) renders every
 fixture in headless Chrome twice, as written and as inlined, and compares
-every element's computed style. 581 of 599 render identically. The rest are
+every element's computed style. 582 of 600 render identically. The rest are
 listed with their reason in `testdata/skip/cascade.txt`. They are limits of
 inlining itself: a rule matching the `<html>` element a browser wraps around
 a fragment, an inlined declaration outranking a rule kept in `<style>`, the
