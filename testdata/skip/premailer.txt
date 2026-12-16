@@ -35,6 +35,7 @@ ignore/whole-file-first-block  premailer has no juice ignore comments
 important/attr-pseudo  premailer does not turn ::before/::after content into elements
 important/spaced-bang  premailer's css_parser recognises only the exact !important spelling
 inline-seed/important-spellings  premailer's css_parser recognises only the exact !important spelling
+inline-seed/comments  premailer's css_parser keeps comments in a style attribute, gluing a leading one onto the property name
 juice-suite/cli/code-block-cli  premailer parses with libxml2's HTML4 parser, which builds a different tree: it repairs malformed markup, closes <h1> and <p> before block elements, and wraps bare text in <p>
 juice-suite/inline-content/css-variables  premailer does not resolve CSS custom properties
 juice-suite/inline-content/entities  premailer parses with libxml2's HTML4 parser, which builds a different tree: it repairs malformed markup, closes <h1> and <p> before block elements, and wraps bare text in <p>
