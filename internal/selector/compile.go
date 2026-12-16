@@ -150,8 +150,8 @@ func nextIsType(ts []Token, k int) bool { return k+1 < len(ts) && ts[k+1].Kind =
 func isComb(c byte) bool { return c == '+' || c == '>' || c == '~' }
 
 // writer builds the text cascadia matches: pseudo-elements stripped,
-// :where() dropped, bare attribute values quoted, and :has(> x) and :empty
-// mapped onto what cascadia supports.
+// :where() dropped, bare attribute values quoted, and :has(> x), :empty and
+// classes that are not identifiers mapped onto what cascadia supports.
 type writer struct {
 	buf  []byte
 	root bool // :scope is written as :root, which it is in a stylesheet
@@ -164,6 +164,8 @@ func (w *writer) arm(a *Arm) {
 		switch t.Kind {
 		case Attr:
 			w.buf = appendQuotedAttr(w.buf, t.Text)
+		case Class:
+			w.buf = appendClass(w.buf, t.Text)
 		case Universal:
 			// "*a", which flattened nesting can produce, is just "a".
 			if !nextIsType(a.Tokens, k) {
@@ -303,6 +305,16 @@ func appendQuotedAttr(dst, seg []byte) []byte {
 	dst = append(dst, seg[:eq+1]...)
 	dst = append(append(append(dst, '"'), trimmed...), '"')
 	return append(append(dst, flag...), ']')
+}
+
+// appendClass writes .15, which juice matches but cascadia cannot parse, as
+// [class~="15"].
+func appendClass(dst, t []byte) []byte {
+	name := t[1:]
+	if len(name) == 0 || isIdent(name) || bytes.IndexByte(name, '\\') >= 0 {
+		return append(dst, t...)
+	}
+	return append(append(append(dst, `[class~="`...), name...), `"]`...)
 }
 
 func isIdent(b []byte) bool {
