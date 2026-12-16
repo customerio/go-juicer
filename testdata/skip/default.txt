@@ -37,6 +37,8 @@ inline-pseudo-elements/pseudo-elements/not-last  a rule whose selector browsers 
 */malformed/stray-closing-bracket  a declaration with stray text before its property, such as ")", is dropped, as browsers drop it
 */nesting/stray-paren  a declaration with stray text before its property, such as ")", is dropped, as browsers drop it
 */malformed/leading-colon  a declaration with stray text before its property, such as ":", is dropped, as browsers drop it
+*/cascade/star-hack-attribute  a style attribute is kept as written, so browsers still drop *color and _width; juice reads it through postcss, which strips the hack and applies them
+*/cascade/star-hack-empty-name  a declaration named "*" is dropped from a stylesheet and kept as written in a style attribute, as browsers drop both; juice writes it with an empty name, ": 0"
 */malformed/unclosed-double-quote  a string left open runs to the end of the stylesheet, as in browsers, taking in the rules after it; postcss ends it after one character
 */malformed/unclosed-quote  a string left open runs to the end of the stylesheet, as in browsers, taking in the rules after it; postcss ends it after one character
 inline-pseudo-elements/nesting/unclosed-quote  a string left open runs to the end of the stylesheet, as in browsers, taking in the rules after it; postcss ends it after one character

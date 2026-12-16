@@ -66,7 +66,7 @@ normalization**, prints a parity percentage per target on every run, and
 
 | target | cases | match | skipped |
 |---|---|---|---|
-| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4186 | 4123 | 63: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
+| juice 12.1.3, with `CompatibilityMode(Juice12)` | 4186 | 4137 | 49: juice throwing on malformed style attributes (divergence 3 below), in `testdata/skip/juice-12.txt` |
 | juice 12.1.3, default mode | 4186 | 3862 | 324: those above, plus those where the default follows the browser (`testdata/skip/default.txt`) |
 | juice 9.1.0, with `CompatibilityMode(Juice9)` | 4186 | 4186 | none |
 
@@ -121,7 +121,9 @@ that has to match juice 12 byte for byte. So far:
   before matching.
 - **Rules browsers reject are not inlined.** That covers invalid selectors
   (`[width=600]`, `*a`, a dangling combinator, a stray `;` before a rule) and
-  declarations with stray text before the property (`)color:red`). An
+  declarations with stray text before the property (`)color:red`), including
+  the IE hacks `*color` and `_color`, which a `style` attribute keeps as
+  written. postcss strips the hack, so juice applies them. An
   invalid argument to `:is()` or `:where()` is skipped, and a string left
   open runs to the end of the stylesheet. juice applies all of these.
 - **A top-level `&` is `:scope`**, the root element. juice never matches it.

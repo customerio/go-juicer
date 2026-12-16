@@ -306,7 +306,7 @@ type quirks struct {
 	rawContent           bool // content strings are written as markup
 	contentFails         bool // content juice cannot read fails the document
 	unstyledMatch        bool // <style> elements are removed before selectors match
-	applyInvalid         bool // rules browsers reject, and strings left open, are read as postcss reads them
+	applyInvalid         bool // rules browsers reject, hacked property names, and strings left open, are read as postcss reads them
 	juiceScope           bool // :scope, a top-level & included, matches nothing
 	dropSupports         bool // @supports blocks are neither inlined nor preserved
 	dropExtraPseudos     bool // extraCss rules for :hover and friends are not preserved
@@ -696,7 +696,7 @@ func (in *pass) applyRules(root *html.Node, rules []rule) {
 				// An element no rule touches is never visited, so its style
 				// attribute is left exactly as written.
 				if v, ok := getAttr(n, o.styleAttributeName); ok {
-					if err := m.seedInline([]byte(v), keepImportant(), o.mensch); err != nil && in.juiceErr == nil {
+					if err := m.seedInline([]byte(v), keepImportant(), o); err != nil && in.juiceErr == nil {
 						in.juiceErr = err
 					}
 				}
@@ -733,7 +733,7 @@ func (in *pass) newPropMap(dup bool, n int) *propMap {
 
 func addDecls(m *propMap, r *rule, i int, keepImportant bool) {
 	for _, d := range r.decls {
-		if d.prop == "" || len(d.value) == 0 && !d.keepEmpty {
+		if len(d.value) == 0 && !d.keepEmpty {
 			continue
 		}
 		prio := 0
