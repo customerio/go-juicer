@@ -1,0 +1,5 @@
+{
+  "options": {
+    "extraCss": "@media screen{a[title=\"<style>\"]{color:red}a:after{content:\"<STYLE>\"}}"
+  }
+}
