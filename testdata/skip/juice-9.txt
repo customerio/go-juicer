@@ -3,3 +3,4 @@
 #
 # CompatibilityMode(Juice9) matches juice 9 exactly, divergences included, so this is empty.
 # Ratcheting works as in juice-12.txt.
+*/l4-spec/class-digit  a class name starting with a digit, which juice matches, is dropped because cascadia cannot parse it

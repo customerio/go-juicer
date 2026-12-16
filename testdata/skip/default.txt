@@ -34,6 +34,7 @@ no-css-variables/style-tags/first-child  <style> elements stay in the tree until
 no-preserve/style-tags/first-child  <style> elements stay in the tree until selectors have matched, as in browsers, so a <p> after one is not :first-child; juice removes them first
 preserve-important/style-tags/first-child  <style> elements stay in the tree until selectors have matched, as in browsers, so a <p> after one is not :first-child; juice removes them first
 */l4-spec/attr-unquoted  a rule whose selector browsers reject is not inlined: [width=600] needs its value quoted, as 600 is not an identifier
+*/l4-spec/class-digit  a rule whose selector browsers reject is not inlined: .15 needs its digit escaped, as 15 is not an identifier
 */l4-spec/universal-type  a rule whose selector browsers reject is not inlined: "*a" puts a type selector after *
 */l4-spec/dangling-combinator  a rule whose selector browsers reject is not inlined: a combinator with nothing after it, or in :not() with nothing before it
 */nesting/dangling-combinator  a rule whose selector browsers reject is not inlined, nested rules included: "p+" ends in a combinator
