@@ -182,6 +182,13 @@ every supported option, nesting and juice's ignore comments, and avoids the
 deliberate divergences below, so any mismatch is a bug. `TARGET=juice-9` runs
 the same documents through juice 9 and `CompatibilityMode(Juice9)`; CI runs both. The juice 12 run uses `CompatibilityMode(Juice12)`, so it stays byte-exact.
 
+`make emails` does the same with real-world mail in place of generated
+documents: the HTML body of every message in the
+[synthetic email corpus](https://github.com/postalsys/synthetic-email-corpus)
+(CC-BY 4.0), whose messages keep the structure, charsets and quirks of real
+mail from 2003 to 2026 with invented content. The corpus is downloaded to
+`$TMPDIR/go-juicer-emails` rather than vendored.
+
 `TestMensch` checks the mensch port against every stylesheet in mensch's own
 test suite (`testdata/mensch`), token for token.
 

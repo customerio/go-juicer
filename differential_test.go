@@ -3,6 +3,8 @@ package juicer
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -50,6 +52,7 @@ func TestDifferential(t *testing.T) {
 	for sc.Scan() {
 		var c struct {
 			Seed, I int
+			Name    string // a corpus message, in place of Seed and I
 			Target  string // "juice-9", or empty for juice 12
 			HTML    string
 			Options map[string]any
@@ -60,6 +63,10 @@ func TestDifferential(t *testing.T) {
 			t.Fatal(err)
 		}
 		total++
+		id := fmt.Sprintf("seed %d #%d", c.Seed, c.I)
+		if c.Name != "" {
+			id = c.Name
+		}
 		opts, unsupported := mapOptions(t, c.Options)
 		if len(unsupported) > 0 {
 			t.Fatalf("generator used unsupported options %v", unsupported)
@@ -76,10 +83,13 @@ func TestDifferential(t *testing.T) {
 		case c.Err != nil:
 			// juice failing where we succeed is a documented divergence at
 			// best, so report it but do not count it as a mismatch.
-			t.Logf("seed %d #%d: juice threw %s; we inlined it", c.Seed, c.I, *c.Err)
+			t.Logf("%s: juice threw %s; we inlined it", id, *c.Err)
+			continue
+		case errors.Is(gotErr, ErrLimitExceeded):
+			t.Logf("%s: over a limit juice does not have: %v", id, gotErr)
 			continue
 		case gotErr != nil:
-			t.Errorf("seed %d #%d: Inline failed where juice did not: %v\n  html: %q", c.Seed, c.I, gotErr, c.HTML)
+			t.Errorf("%s: Inline failed where juice did not: %v\n  html: %q", id, gotErr, c.HTML)
 		case got != *c.Out:
 			html, want := c.HTML, *c.Out
 			if minimize {
@@ -89,9 +99,9 @@ func TestDifferential(t *testing.T) {
 				html, want, got = oracles[c.Target].minimize(t, html, c.Options, opts)
 			}
 			if dump != nil {
-				dump.Encode(map[string]any{"seed": c.Seed, "i": c.I, "options": c.Options, "html": html, "want": want, "got": got})
+				dump.Encode(map[string]any{"seed": c.Seed, "i": c.I, "name": c.Name, "options": c.Options, "html": html, "want": want, "got": got})
 			}
-			t.Errorf("seed %d #%d options %v\n  html: %q\n  %s", c.Seed, c.I, c.Options, html,
+			t.Errorf("%s options %v\n  html: %q\n  %s", id, c.Options, html,
 				contextDiff([]byte(got), []byte(want)))
 		default:
 			continue
