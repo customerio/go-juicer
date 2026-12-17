@@ -1,4 +1,4 @@
-.PHONY: test vet goldens goldens-verify cascade ratchet readme premailer-outputs premailer-verify bench fmt differential bench-report bench-compare
+.PHONY: test vet goldens goldens-verify cascade ratchet readme premailer-outputs premailer-verify bench fmt differential emails bench-report bench-compare
 
 ORACLE := testdata/oracle
 
@@ -67,3 +67,16 @@ CORPUS ?= $(CURDIR)/testdata/differential.jsonl
 differential: ## compare with juice (TARGET juice-12 or juice-9) on COUNT generated documents from SEED, minimizing mismatches
 	cd $(ORACLE) && npm ci --silent && node differential.mjs --seed $(SEED) --count $(COUNT) --target $(TARGET) > $(CORPUS)
 	JUICER_DIFFERENTIAL=$(CORPUS) JUICER_MINIMIZE=1 go test -run TestDifferential -v -timeout 60m .
+
+EMAILS_VERSION ?= v1.0.2
+EMAILS_DIR ?= $(or $(TMPDIR),/tmp)/go-juicer-emails
+EMAILS_PACK := $(EMAILS_DIR)/synthetic-email-corpus-$(EMAILS_VERSION).messages.zst
+EMAILS ?= $(CURDIR)/testdata/emails.jsonl
+
+$(EMAILS_PACK):
+	mkdir -p $(EMAILS_DIR)
+	curl -sSfL -o $@.part https://github.com/postalsys/synthetic-email-corpus/releases/download/$(EMAILS_VERSION)/$(notdir $@) && mv $@.part $@
+
+emails: $(EMAILS_PACK) ## compare with juice (TARGET juice-12 or juice-9) on the HTML of every message in the synthetic email corpus, minimizing mismatches
+	cd $(ORACLE) && npm ci --silent && node emails.mjs --pack $(EMAILS_PACK) --target $(TARGET) > $(EMAILS)
+	JUICER_DIFFERENTIAL=$(EMAILS) JUICER_MINIMIZE=1 go test -run TestDifferential -v -timeout 60m .
