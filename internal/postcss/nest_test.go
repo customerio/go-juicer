@@ -129,3 +129,18 @@ func compact(n *Node) string {
 	}
 	return b.String()
 }
+
+// TestEscapeHTML checks against postcss 8.5.28's escapeHTMLInCSS.
+func TestEscapeHTML(t *testing.T) {
+	for in, want := range map[string]string{
+		`a{content:"</style><b>"}`: `a{content:"\3c /style><b>"}`,
+		`a{content:"<STYLE>"}`:     `a{content:"\3c STYLE>"}`,
+		`<!--a`:                    `\3c !--a`,
+		`<styles <style-x`:         `<styles \3c style-x`,
+		"<ſtyle <!- -->":           "<ſtyle <!- -->",
+	} {
+		if got := escapeHTML(in); got != want {
+			t.Errorf("escapeHTML(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

@@ -18,6 +18,11 @@ no-css-variables/variables/nested  pseudo-classes score as classes, so :root out
 */css-inline-suite/tests/remove_inlined_selectors_ends_unterminated_at_rules_with_their_block  each <style> block is its own stylesheet, as in browsers; juice joins them, so an unclosed at-rule swallows the next block's rules
 inline-pseudo-elements/serialization/style-in-string  each <style> block is its own stylesheet, as in browsers; juice joins them with newlines, so a string left open at the end of the last one takes in a "\n"
 */premailer-suite/misc/commented_out_styles_in_the_body  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!-- p" as a selector and applies nothing
+default/serialization/style-escape-comment-open  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!--:link" as a selector and keeps it, escaped
+inline-pseudo-elements/serialization/style-escape-comment-open  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!--:link" as a selector and keeps it, escaped
+no-attributes/serialization/style-escape-comment-open  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!--:link" as a selector and keeps it, escaped
+no-css-variables/serialization/style-escape-comment-open  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!--:link" as a selector and keeps it, escaped
+preserve-important/serialization/style-escape-comment-open  CSS ignores <!-- and --> in a stylesheet, so browsers apply the rule; juice reads "<!--:link" as a selector and keeps it, escaped
 */pseudo-elements/content-markup  pseudo-element content is text, as browsers show it, so markup and "&" in a content string are escaped; juice writes them into the document as HTML
 */pseudo-elements/trailing-combinator  pseudo-element content is text, as browsers show it, so content:">" is written &gt;; juice writes it raw
 */juice-suite/juice-content/pseudo-elements  <style> elements stay in the tree until selectors have matched, as in browsers, so a:first-child does not match an <a> after one; juice removes them first
