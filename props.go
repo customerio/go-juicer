@@ -219,7 +219,8 @@ func writeSingleQuoted(buf *bytes.Buffer, v []byte) {
 // seedInline parses an existing style attribute as a synthetic rule. juice
 // gives it specificity [1,0,0,1] -- the sentinel selector "<style>" is read as
 // a tag name -- which beats any real selector but loses to an !important one.
-func (m *propMap) seedInline(style []byte, keepImportant, mensch bool) error {
+func (m *propMap) seedInline(style []byte, keepImportant bool, o *options) error {
+	mensch := o.mensch
 	var decls []decl
 	switch {
 	case mensch:
@@ -234,6 +235,10 @@ func (m *propMap) seedInline(style []byte, keepImportant, mensch bool) error {
 	}
 	var ord uint32
 	for _, d := range decls {
+		// postcss moves a leading * or _ (the IE property hacks) out of the name.
+		if o.applyInvalid && !mensch && (d.prop[0] == '*' || d.prop[0] == '_') {
+			d.prop = d.prop[1:]
+		}
 		prio := 1
 		if d.important {
 			prio += 2
@@ -274,7 +279,12 @@ func postcssStyle(style []byte) []decl {
 	for _, r := range postcss.Parse("* { " + string(style) + " } ").Nodes {
 		for _, c := range r.Nodes {
 			if c.Type == "decl" && strings.TrimSpace(c.Value) != "" {
-				out = append(out, decl{prop: c.Prop, value: []byte(c.Value), important: c.Important})
+				prop := c.Prop
+				// Put back the IE hack postcss set aside; seedInline strips it by mode.
+				if b := c.Before(); b != "" && (b[len(b)-1] == '*' || b[len(b)-1] == '_') {
+					prop = b[len(b)-1:] + prop
+				}
+				out = append(out, decl{prop: prop, value: []byte(c.Value), important: c.Important})
 			}
 		}
 	}
