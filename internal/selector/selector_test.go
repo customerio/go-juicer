@@ -25,6 +25,8 @@ func TestCompile(t *testing.T) {
 		{sel: "a:not(.x)", want: "[0 1 1] 0 a:not(.x)|3|a"},
 		{sel: "[width=600]", m: Mode{Lenient: true}, want: `[0 1 0] 0 [width="600"]|0|`},
 		{sel: "[width=600]", want: "[0 0 0] 0"},
+		{sel: "p.15", m: Mode{Lenient: true}, want: `[0 1 1] 0 p[class~="15"]|3|p`},
+		{sel: "p.15", want: "[0 0 0] 0"},
 		{sel: ":has(> b)", want: "[0 0 1] 0 :haschild(b)|0|"},
 		{sel: "P#i.c", want: "[1 1 1] 0 P#i.c|1|i"},
 		{sel: ".c\\+P", want: `[0 1 0] 0 .c\+P|0|`},
