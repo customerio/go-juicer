@@ -68,7 +68,14 @@ func TestCompileLinear(t *testing.T) {
 		sel := func(n int) []byte {
 			return []byte(strings.Repeat(open, n) + "p" + strings.Repeat(")", n*strings.Count(open, "(")))
 		}
-		small, large := fastest(sel(100)), fastest(sel(800))
+		// Quadratic work takes about 64x on every try; noise rarely survives three.
+		var small, large time.Duration
+		for range 3 {
+			small, large = fastest(sel(100)), fastest(sel(800))
+			if float64(large)/float64(small) <= 24 {
+				break
+			}
+		}
 		if ratio := float64(large) / float64(small); ratio > 24 {
 			t.Errorf("%s: 8x the depth took %.0fx the time (%v vs %v)", open, ratio, large, small)
 		}
