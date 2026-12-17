@@ -47,6 +47,7 @@ juice-suite/juice-content/nesting-pseudo  premailer does not understand CSS nest
 juice-suite/juice-content/pseudo-elements  premailer does not turn ::before/::after content into elements
 juice-suite/juice-content/pseudo-elements-and-width-attr  premailer does not turn ::before/::after content into elements
 l4-spec/attr-unquoted  premailer applies [width=600], which browsers reject because 600 is not an identifier
+l4-spec/class-digit  premailer applies ".4, i" to the <i>, where browsers drop the whole list because 4 is not an identifier
 l4-spec/dangling-combinator  premailer's selector engine (Nokogiri) rejects a combinator with nothing on one side, so it applies none of these rules
 l4-spec/empty-whitespace  premailer's :empty does not match an element holding only a comment
 l4-spec/is  premailer's selector engine (Nokogiri) does not support :is() or :where()
