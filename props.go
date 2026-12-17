@@ -5,6 +5,8 @@ import (
 	"cmp"
 	"slices"
 	"strings"
+
+	"github.com/customerio/go-juicer/internal/postcss"
 )
 
 // The resolved declarations for one element.
@@ -218,12 +220,17 @@ func writeSingleQuoted(buf *bytes.Buffer, v []byte) {
 // gives it specificity [1,0,0,1] -- the sentinel selector "<style>" is read as
 // a tag name -- which beats any real selector but loses to an !important one.
 func (m *propMap) seedInline(style []byte, keepImportant, mensch bool) error {
-	decls := splitDeclarations(style)
-	if mensch {
+	var decls []decl
+	switch {
+	case mensch:
 		var err error
 		if decls, err = menschStyle(style); err != nil {
 			return err
 		}
+	case bytes.Contains(style, []byte("/*")):
+		decls = postcssStyle(style)
+	default:
+		decls = splitDeclarations(style)
 	}
 	var ord uint32
 	for _, d := range decls {
@@ -258,6 +265,20 @@ func endsEntity(b []byte) bool {
 		i--
 	}
 	return i > 0 && i < len(b) && b[i-1] == '&'
+}
+
+// postcssStyle reads a style attribute as juice 12 does, through postcss as
+// the body of a "*" rule, which drops comments between and around values.
+func postcssStyle(style []byte) []decl {
+	var out []decl
+	for _, r := range postcss.Parse("* { " + string(style) + " } ").Nodes {
+		for _, c := range r.Nodes {
+			if c.Type == "decl" && strings.TrimSpace(c.Value) != "" {
+				out = append(out, decl{prop: c.Prop, value: []byte(c.Value), important: c.Important})
+			}
+		}
+	}
+	return out
 }
 
 // splitDeclarations parses a style attribute body. It is deliberately lenient:
