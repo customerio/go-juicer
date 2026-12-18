@@ -188,8 +188,11 @@ the same documents through juice 9 and `CompatibilityMode(Juice9)`; CI runs both
 documents: the HTML body of every message in the
 [synthetic email corpus](https://github.com/postalsys/synthetic-email-corpus)
 (CC-BY 4.0), whose messages keep the structure, charsets and quirks of real
-mail from 2003 to 2026 with invented content. The corpus is downloaded to
-`$TMPDIR/go-juicer-emails` rather than vendored.
+mail from 2003 to 2026 with invented content, and every HTML file in a pinned
+set of open-source email template repos (`EMAILS_TEMPLATES` in the Makefile:
+Foundation for Emails, Cerberus, Postmark, Mailgun, sendwithus and others, all
+MIT, Apache-2.0 or BSD-3). Both are downloaded to `$TMPDIR/go-juicer-emails`
+rather than vendored.
 
 `TestMensch` checks the mensch port against every stylesheet in mensch's own
 test suite (`testdata/mensch`), token for token.
