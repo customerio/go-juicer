@@ -77,6 +77,25 @@ $(EMAILS_PACK):
 	mkdir -p $(EMAILS_DIR)
 	curl -sSfL -o $@.part https://github.com/postalsys/synthetic-email-corpus/releases/download/$(EMAILS_VERSION)/$(notdir $@) && mv $@.part $@
 
-emails: $(EMAILS_PACK) ## compare with juice (TARGET juice-12 or juice-9) on the HTML of every message in the synthetic email corpus, minimizing mismatches
-	cd $(ORACLE) && npm ci --silent && node emails.mjs --pack $(EMAILS_PACK) --target $(TARGET) > $(EMAILS)
+EMAILS_TEMPLATES := \
+	foundation/foundation-emails@7a37ae4cad4f97068f8257ba92a67a261080e3c5 \
+	emailmonday/Cerberus@af3cec9dd12fbbea0c6e9a1b0bf82a0479726957 \
+	ActiveCampaign/postmark-templates@fa73527acb4eb59cf673a54572d213e908f1515c \
+	mailgun/transactional-email-templates@e05e59e8c1e0fa7ffbacc7a165a609fd37c590b5 \
+	leemunroe/responsive-html-email-template@60b5b6ddf9600e4b7d7e1ef60e5a3a8f1e56e186 \
+	ColorlibHQ/email-templates@3018557fe943fb1c3e3367aa52d39b2fca44f725 \
+	konsav/email-templates@f0a29dae21533af2c4737ffcb01863fc8c038046 \
+	InterNations/antwort@ff8b8d697d687c8e3d0a4e49fcc718dc7568861b \
+	sendwithus/templates@f555e49038ed9ac05a39bf7048a73616f69680ac \
+	premailer/premailer@584968c2649a8c07e0828f533b6e5b5d8f428152 \
+	peterbe/premailer@f4ded0b9701c4985e7ff5c5beda83324c264ea62
+EMAILS_TEMPLATE_DIRS := $(addprefix $(EMAILS_DIR)/templates/,$(EMAILS_TEMPLATES))
+
+$(EMAILS_TEMPLATE_DIRS):
+	mkdir -p $@.part
+	curl -sSfL https://codeload.github.com/$(subst @,/tar.gz/,$(patsubst $(EMAILS_DIR)/templates/%,%,$@)) | tar -xz --strip-components=1 -C $@.part
+	mv $@.part $@
+
+emails: $(EMAILS_PACK) $(EMAILS_TEMPLATE_DIRS) ## compare with juice (TARGET juice-12 or juice-9) on the HTML of every message in the synthetic email corpus and every template in EMAILS_TEMPLATES, minimizing mismatches
+	cd $(ORACLE) && npm ci --silent && node emails.mjs --pack $(EMAILS_PACK) $(addprefix --templates ,$(EMAILS_TEMPLATE_DIRS)) --target $(TARGET) > $(EMAILS)
 	JUICER_DIFFERENTIAL=$(EMAILS) JUICER_MINIMIZE=1 go test -run TestDifferential -v -timeout 60m .
